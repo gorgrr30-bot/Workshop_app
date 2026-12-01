@@ -1,0 +1,1186 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>تقييم الصنايعية - إدارة الورشة</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Cairo for crisp, high-legibility Arabic typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        wood: {
+                            50: '#fdf8f3',
+                            100: '#faeee1',
+                            200: '#f4d9be',
+                            500: '#c87a32',
+                            600: '#a85f22',
+                            700: '#88491b',
+                            800: '#6e3b19',
+                            900: '#5a3117',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f8f6f2;
+            color: #1e293b;
+            -webkit-tap-highlight-color: transparent;
+            padding-bottom: 90px;
+        }
+        /* Smooth transitions */
+        .star-btn {
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .star-btn:active {
+            transform: scale(1.3);
+        }
+        .chip-btn {
+            transition: all 0.15s ease;
+        }
+        .chip-btn:active {
+            transform: scale(0.96);
+        }
+        /* Hide scrollbar for clean horizontal lists if any */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-wood-200 selection:text-wood-900">
+
+    <!-- Top Header -->
+    <header class="bg-wood-800 text-white sticky top-0 z-30 shadow-md">
+        <div class="max-w-xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-wood-600 flex items-center justify-center shadow-inner border border-wood-500">
+                    <!-- Carpenter Saw / Hammer SVG Icon -->
+                    <svg class="w-6 h-6 text-amber-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg font-extrabold leading-tight tracking-wide">سجل تقييم الصنايعية</h1>
+                    <p class="text-xs text-wood-200 font-medium">متابعة الشغل اليومي للورشة</p>
+                </div>
+            </div>
+            
+            <!-- Backup / Settings Modal Trigger -->
+            <button onclick="openBackupModal()" class="p-2.5 rounded-xl bg-wood-700 hover:bg-wood-600 active:scale-95 transition text-wood-100 flex items-center gap-1.5 text-xs font-bold border border-wood-600" title="النسخ الاحتياطي">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                </svg>
+                <span class="hidden sm:inline">حفظ نسخة</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-bold flex items-center gap-2 transition-all duration-300 opacity-0 pointer-events-none translate-y-[-10px]">
+        <span id="toast-icon" class="text-emerald-400 text-lg">✓</span>
+        <span id="toast-msg">تم الحفظ بنجاح</span>
+    </div>
+
+    <!-- Main Content Container -->
+    <main class="max-w-xl mx-auto px-3 sm:px-4 pt-4">
+
+        <!-- ========================================================= -->
+        <!-- TAB 1: DAILY EVALUATION (التقييم اليومي)                   -->
+        <!-- ========================================================= -->
+        <section id="tab-daily" class="space-y-4">
+            
+            <!-- Sample Data Alert Banner (Shown only if sample data exists) -->
+            <div id="sample-banner" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                <div class="text-xs sm:text-sm text-amber-900 font-semibold leading-relaxed">
+                    💡 هذه بيانات تجريبية للتوضيح. يمكنك مسحها والبدء بإضافة صنايعية الورشة.
+                </div>
+                <button onclick="clearSampleData()" class="shrink-0 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-2 rounded-xl shadow-sm active:scale-95">
+                    مسح التجريبي
+                </button>
+            </div>
+
+            <!-- Date Selector Card -->
+            <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80">
+                <div class="flex items-center justify-between gap-2">
+                    <button onclick="changeDate(-1)" class="w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 flex items-center justify-center text-slate-700 font-bold text-xl" aria-label="اليوم السابق">
+                        &#8594;
+                    </button>
+                    
+                    <div class="flex-1 text-center">
+                        <div id="display-day-name" class="text-xs font-bold text-wood-600 mb-0.5">اليوم</div>
+                        <input type="date" id="eval-date-picker" onchange="onDateInputChange(this.value)" class="text-base sm:text-lg font-extrabold text-slate-800 bg-transparent text-center focus:outline-none cursor-pointer">
+                    </div>
+
+                    <button onclick="changeDate(1)" class="w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 flex items-center justify-center text-slate-700 font-bold text-xl" aria-label="اليوم التالي">
+                        &#8592;
+                    </button>
+                </div>
+
+                <!-- Quick Summary Strip for Selected Date -->
+                <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-slate-500">
+                    <span id="daily-progress-text">تم تقييم 0 من 0 صنايعية</span>
+                    <button onclick="goToToday()" id="today-btn" class="text-wood-700 bg-wood-100 px-3 py-1 rounded-lg hover:bg-wood-200 transition">
+                        العودة لليوم
+                    </button>
+                </div>
+            </div>
+
+            <!-- Workers Daily Evaluation List -->
+            <div id="daily-workers-list" class="space-y-4">
+                <!-- Populated dynamically by JS -->
+            </div>
+
+            <!-- Empty State if no workers -->
+            <div id="daily-empty-state" class="hidden bg-white rounded-2xl p-8 text-center border border-slate-200 shadow-sm space-y-3">
+                <div class="w-16 h-16 bg-wood-100 text-wood-600 rounded-full flex items-center justify-center mx-auto text-3xl">🪚</div>
+                <h3 class="text-lg font-extrabold text-slate-800">لا يوجد صنايعية مسجلين بعد</h3>
+                <p class="text-sm text-slate-500">أضف أسماء الصنايعية أولاً لتتمكن من تقييم شغلهم يومياً.</p>
+                <button onclick="switchTab('workers')" class="mt-2 bg-wood-600 hover:bg-wood-700 text-white font-bold px-6 py-3 rounded-xl shadow-md active:scale-95 transition">
+                    + إضافة صنايعي الآن
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 2: WORKERS MANAGEMENT (إدارة الصنايعية)               -->
+        <!-- ========================================================= -->
+        <section id="tab-workers" class="hidden space-y-4">
+            
+            <!-- Add / Edit Worker Form Card -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+                <h2 id="worker-form-title" class="text-base font-extrabold text-slate-800 mb-3 flex items-center gap-2">
+                    <span class="w-2.5 h-6 bg-wood-600 rounded-full inline-block"></span>
+                    إضافة صنايعي جديد
+                </h2>
+                
+                <form id="worker-form" onsubmit="saveWorker(event)" class="space-y-3">
+                    <input type="hidden" id="worker-id" value="">
+                    
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">اسم الصنايعي *</label>
+                        <input type="text" id="worker-name" required placeholder="مثال: الأسطى محمود" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 focus:border-wood-600 focus:ring-2 focus:ring-wood-200 outline-none text-base font-bold">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">التخصص / الصنعة</label>
+                            <select id="worker-role" class="w-full px-3 py-3 rounded-xl border border-slate-300 focus:border-wood-600 outline-none text-sm font-bold bg-white">
+                                <option value="نجار موبيليا">نجار موبيليا</option>
+                                <option value="نجار باب وشباك">نجار باب وشباك</option>
+                                <option value="استورجي / دهانات">استورجي / دهانات</option>
+                                <option value="تجميع وتقفيل">تجميع وتقفيل</option>
+                                <option value="صنايعي مساعد">صنايعي مساعد</option>
+                                <option value="صبي / تحت التدريب">صبي / تحت التدريب</option>
+                                <option value="أخرى">تخصص آخر</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">اليومية (اختياري)</label>
+                            <input type="number" id="worker-wage" min="0" step="10" placeholder="مثال: 350" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 focus:border-wood-600 outline-none text-base font-bold">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">رقم الموبايل (اختياري)</label>
+                        <input type="tel" id="worker-phone" placeholder="01xxxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-wood-600 outline-none text-sm font-semibold">
+                    </div>
+
+                    <div class="flex gap-2 pt-1">
+                        <button type="submit" id="worker-submit-btn" class="flex-1 bg-wood-600 hover:bg-wood-700 text-white font-extrabold py-3.5 rounded-xl shadow-md active:scale-98 transition text-base">
+                            حفظ الصنايعي
+                        </button>
+                        <button type="button" id="worker-cancel-btn" onclick="resetWorkerForm()" class="hidden px-4 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-xl">
+                            إلغاء
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Registered Workers List -->
+            <div class="space-y-2.5">
+                <div class="flex items-center justify-between px-1">
+                    <h3 class="text-sm font-extrabold text-slate-700">قائمة الصنايعية بالورشة (<span id="workers-count">0</span>)</h3>
+                </div>
+                <div id="manage-workers-list" class="space-y-3">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 3: REPORTS & SUMMARY (التقارير والملخص)               -->
+        <!-- ========================================================= -->
+        <section id="tab-reports" class="hidden space-y-4">
+            
+            <!-- Period Filter Pills -->
+            <div class="bg-white rounded-2xl p-2 shadow-sm border border-slate-200 grid grid-cols-3 gap-1.5">
+                <button onclick="setReportFilter('week')" id="filter-week" class="py-2.5 rounded-xl text-sm font-extrabold transition bg-wood-600 text-white shadow-sm">
+                    آخر 7 أيام
+                </button>
+                <button onclick="setReportFilter('month')" id="filter-month" class="py-2.5 rounded-xl text-sm font-extrabold transition text-slate-600 hover:bg-slate-100">
+                    هذا الشهر
+                </button>
+                <button onclick="setReportFilter('all')" id="filter-all" class="py-2.5 rounded-xl text-sm font-extrabold transition text-slate-600 hover:bg-slate-100">
+                    كل السجل
+                </button>
+            </div>
+
+            <!-- Export & Share Actions -->
+            <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="copyWhatsAppReport()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-3 rounded-2xl shadow-sm active:scale-95 transition flex items-center justify-center gap-2 text-sm">
+                    <svg class="w-5 h-5 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+                    </svg>
+                    <span>نسخ ملخص واتساب</span>
+                </button>
+
+                <button onclick="exportCSV()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 px-3 rounded-2xl shadow-sm active:scale-95 transition flex items-center justify-center gap-2 text-sm">
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    <span>تصدير Excel (CSV)</span>
+                </button>
+            </div>
+
+            <!-- Reports Cards List -->
+            <div id="reports-list" class="space-y-3.5">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 shadow-[0_-4px_15px_rgba(0,0,0,0.05)] z-30">
+        <div class="max-w-xl mx-auto grid grid-cols-3 h-20">
+            
+            <button onclick="switchTab('daily')" id="nav-daily" class="flex flex-col items-center justify-center gap-1 text-wood-700 font-extrabold border-t-4 border-wood-600 bg-wood-50/60 transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
+                </svg>
+                <span class="text-xs sm:text-sm">التقييم اليومي</span>
+            </button>
+
+            <button onclick="switchTab('workers')" id="nav-workers" class="flex flex-col items-center justify-center gap-1 text-slate-500 font-bold border-t-4 border-transparent hover:bg-slate-50 transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                </svg>
+                <span class="text-xs sm:text-sm">الصنايعية</span>
+            </button>
+
+            <button onclick="switchTab('reports')" id="nav-reports" class="flex flex-col items-center justify-center gap-1 text-slate-500 font-bold border-t-4 border-transparent hover:bg-slate-50 transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                <span class="text-xs sm:text-sm">التقارير</span>
+            </button>
+
+        </div>
+    </nav>
+
+    <!-- Backup & Restore Modal -->
+    <div id="backup-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-lg font-extrabold text-slate-800">النسخ الاحتياطي للبيانات</h3>
+                <button onclick="closeBackupModal()" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold text-lg">✕</button>
+            </div>
+            
+            <p class="text-sm text-slate-600 leading-relaxed">
+                جميع البيانات محفوظة تلقائياً على هذا الموبايل. يفضل حفظ نسخة احتياطية كل فترة حتى لا تضيع البيانات إذا تم مسح بيانات المتصفح.
+            </p>
+
+            <div class="space-y-2.5">
+                <button onclick="downloadJSONBackup()" class="w-full bg-wood-600 hover:bg-wood-700 text-white font-bold py-3.5 rounded-xl shadow-sm flex items-center justify-center gap-2">
+                    <span>⬇️ تحميل ملف نسخة احتياطية (JSON)</span>
+                </button>
+
+                <label class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 cursor-pointer border border-slate-300">
+                    <span>⬆️ استرجاع بيانات من ملف سابق</span>
+                    <input type="file" accept=".json" onchange="restoreJSONBackup(event)" class="hidden">
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Confirm Modal (No browser confirm/alert) -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4 text-center">
+            <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto text-2xl font-bold">!</div>
+            <h3 id="confirm-title" class="text-lg font-extrabold text-slate-800">تأكيد الحذف</h3>
+            <p id="confirm-msg" class="text-sm text-slate-600">هل أنت متأكد من حذف هذا العنصر؟</p>
+            <div class="grid grid-cols-2 gap-2.5 pt-2">
+                <button id="confirm-yes-btn" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl">نعم، احذف</button>
+                <button onclick="closeConfirmModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-3 rounded-xl">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // STATE & CONSTANTS
+        // =========================================================================
+        const STORAGE_KEY_WORKERS = 'workshop_workers_v1';
+        const STORAGE_KEY_LOGS = 'workshop_daily_logs_v1';
+        const STORAGE_KEY_INIT = 'workshop_initialized_v1';
+
+        const RATING_LABELS = {
+            0: { text: 'لم يُقيّم بعد', color: 'text-slate-400', bg: 'bg-slate-100' },
+            1: { text: 'ضعيف جداً', color: 'text-red-700', bg: 'bg-red-100' },
+            2: { text: 'مقبول / يحتاج متابعة', color: 'text-orange-700', bg: 'bg-orange-100' },
+            3: { text: 'جيد', color: 'text-amber-700', bg: 'bg-amber-100' },
+            4: { text: 'جيد جداً', color: 'text-emerald-700', bg: 'bg-emerald-100' },
+            5: { text: 'ممتاز / تسلم إيده', color: 'text-emerald-800', bg: 'bg-emerald-200' }
+        };
+
+        const QUICK_TAGS = [
+            { label: 'تشطيب ممتاز', type: 'positive' },
+            { label: 'التزام بالمواعيد', type: 'positive' },
+            { label: 'سرعة وإنجاز', type: 'positive' },
+            { label: 'دقة في المقاسات', type: 'positive' },
+            { label: 'تأخير صباحي', type: 'negative' },
+            { label: 'محتاج تركيز', type: 'negative' },
+            { label: 'هالك خامات', type: 'negative' }
+        ];
+
+        const ARABIC_DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+
+        let workers = [];
+        let dailyLogs = {}; // Key format: "YYYY-MM-DD_workerId"
+        let selectedDate = getTodayISO();
+        let currentReportFilter = 'week';
+
+        // =========================================================================
+        // INITIALIZATION
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadDataFromStorage();
+            document.getElementById('eval-date-picker').value = selectedDate;
+            updateDateHeaderDisplay();
+            renderDailyTab();
+        });
+
+        function getTodayISO() {
+            const now = new Date();
+            const offset = now.getTimezoneOffset() * 60000;
+            return new Date(now.getTime() - offset).toISOString().split('T')[0];
+        }
+
+        function loadDataFromStorage() {
+            try {
+                const rawWorkers = localStorage.getItem(STORAGE_KEY_WORKERS);
+                const rawLogs = localStorage.getItem(STORAGE_KEY_LOGS);
+                const isInitialized = localStorage.getItem(STORAGE_KEY_INIT);
+
+                if (!isInitialized && !rawWorkers) {
+                    // Populate 2 sample workers on very first open so user sees how it works
+                    workers = [
+                        { id: 'sample_1', name: 'الأسطى محمود حسن', role: 'نجار موبيليا', wage: 400, phone: '01000000001', isSample: true },
+                        { id: 'sample_2', name: 'كريم سعيد', role: 'استورجي / دهانات', wage: 320, phone: '01000000002', isSample: true }
+                    ];
+                    const today = getTodayISO();
+                    dailyLogs[`${today}_sample_1`] = {
+                        status: 'present',
+                        rating: 5,
+                        tags: ['تشطيب ممتاز', 'التزام بالمواعيد'],
+                        note: 'خلص تقفيل الدولاب الكبير بدقة'
+                    };
+                    dailyLogs[`${today}_sample_2`] = {
+                        status: 'present',
+                        rating: 4,
+                        tags: ['سرعة وإنجاز'],
+                        note: ''
+                    };
+                    saveDataToStorage();
+                    localStorage.setItem(STORAGE_KEY_INIT, 'true');
+                } else {
+                    workers = rawWorkers ? JSON.parse(rawWorkers) : [];
+                    dailyLogs = rawLogs ? JSON.parse(rawLogs) : {};
+                }
+            } catch (e) {
+                console.error('Error loading storage:', e);
+                workers = [];
+                dailyLogs = {};
+            }
+            checkSampleBanner();
+        }
+
+        function saveDataToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY_WORKERS, JSON.stringify(workers));
+                localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(dailyLogs));
+            } catch (e) {
+                showToast('حدث خطأ أثناء الحفظ على الجهاز', 'error');
+            }
+        }
+
+        function checkSampleBanner() {
+            const hasSample = workers.some(w => w.isSample);
+            const banner = document.getElementById('sample-banner');
+            if (hasSample) {
+                banner.classList.remove('hidden');
+            } else {
+                banner.classList.add('hidden');
+            }
+        }
+
+        function clearSampleData() {
+            workers = workers.filter(w => !w.isSample);
+            // Clean logs for sample workers
+            Object.keys(dailyLogs).forEach(key => {
+                if (key.includes('sample_')) delete dailyLogs[key];
+            });
+            saveDataToStorage();
+            checkSampleBanner();
+            renderDailyTab();
+            renderWorkersTab();
+            showToast('تم مسح البيانات التجريبية');
+        }
+
+        // =========================================================================
+        // NAVIGATION & DATE HANDLING
+        // =========================================================================
+        function switchTab(tabName) {
+            ['daily', 'workers', 'reports'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.add('hidden');
+                const navBtn = document.getElementById(`nav-${t}`);
+                navBtn.classList.remove('text-wood-700', 'font-extrabold', 'border-wood-600', 'bg-wood-50/60');
+                navBtn.classList.add('text-slate-500', 'font-bold', 'border-transparent');
+            });
+
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`nav-${tabName}`);
+            activeBtn.classList.remove('text-slate-500', 'font-bold', 'border-transparent');
+            activeBtn.classList.add('text-wood-700', 'font-extrabold', 'border-wood-600', 'bg-wood-50/60');
+
+            if (tabName === 'daily') renderDailyTab();
+            if (tabName === 'workers') renderWorkersTab();
+            if (tabName === 'reports') renderReportsTab();
+        }
+
+        function changeDate(deltaDays) {
+            const parts = selectedDate.split('-');
+            const d = new Date(parts[0], parts[1] - 1, parts[2]);
+            d.setDate(d.getDate() + deltaDays);
+            const offset = d.getTimezoneOffset() * 60000;
+            selectedDate = new Date(d.getTime() - offset).toISOString().split('T')[0];
+            
+            document.getElementById('eval-date-picker').value = selectedDate;
+            updateDateHeaderDisplay();
+            renderDailyTab();
+        }
+
+        function onDateInputChange(val) {
+            if (!val) return;
+            selectedDate = val;
+            updateDateHeaderDisplay();
+            renderDailyTab();
+        }
+
+        function goToToday() {
+            selectedDate = getTodayISO();
+            document.getElementById('eval-date-picker').value = selectedDate;
+            updateDateHeaderDisplay();
+            renderDailyTab();
+        }
+
+        function updateDateHeaderDisplay() {
+            const parts = selectedDate.split('-');
+            const d = new Date(parts[0], parts[1] - 1, parts[2]);
+            const dayName = ARABIC_DAYS[d.getDay()];
+            const todayISO = getTodayISO();
+
+            const labelEl = document.getElementById('display-day-name');
+            const todayBtn = document.getElementById('today-btn');
+
+            if (selectedDate === todayISO) {
+                labelEl.textContent = `اليوم (${dayName})`;
+                todayBtn.classList.add('hidden');
+            } else {
+                labelEl.textContent = `يوم ${dayName}`;
+                todayBtn.classList.remove('hidden');
+            }
+        }
+
+        // =========================================================================
+        // TAB 1: DAILY EVALUATION RENDERING & ACTIONS
+        // =========================================================================
+        function getLog(dateStr, workerId) {
+            const key = `${dateStr}_${workerId}`;
+            if (!dailyLogs[key]) {
+                return { status: 'present', rating: 0, tags: [], note: '' };
+            }
+            return dailyLogs[key];
+        }
+
+        function updateLog(workerId, updates, silent = false) {
+            const key = `${selectedDate}_${workerId}`;
+            const current = getLog(selectedDate, workerId);
+            dailyLogs[key] = { ...current, ...updates };
+            saveDataToStorage();
+            renderDailyTab();
+            if (!silent) {
+                showToast('تم حفظ التقييم');
+            }
+        }
+
+        function toggleTag(workerId, tagLabel) {
+            const current = getLog(selectedDate, workerId);
+            const tags = current.tags || [];
+            const exists = tags.includes(tagLabel);
+            const newTags = exists ? tags.filter(t => t !== tagLabel) : [...tags, tagLabel];
+            updateLog(workerId, { tags: newTags });
+        }
+
+        function renderDailyTab() {
+            const container = document.getElementById('daily-workers-list');
+            const emptyState = document.getElementById('daily-empty-state');
+            const progressText = document.getElementById('daily-progress-text');
+
+            if (workers.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                progressText.textContent = 'لا يوجد صنايعية';
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            let ratedCount = 0;
+            workers.forEach(w => {
+                const log = getLog(selectedDate, w.id);
+                if (log.status === 'absent' || log.rating > 0) ratedCount++;
+            });
+            progressText.textContent = `تم تسجيل ${ratedCount} من ${workers.length} صنايعية`;
+
+            container.innerHTML = workers.map(worker => {
+                const log = getLog(selectedDate, worker.id);
+                const isAbsent = log.status === 'absent';
+                const ratingInfo = RATING_LABELS[log.rating || 0];
+
+                // Generate 5 interactive stars
+                let starsHTML = '';
+                for (let i = 1; i <= 5; i++) {
+                    const active = i <= (log.rating || 0);
+                    starsHTML += `
+                        <button type="button" onclick="updateLog('${worker.id}', { rating: ${i}, status: logStatusForRating('${log.status}') })"
+                            class="star-btn p-1.5 focus:outline-none" aria-label="${i} نجوم">
+                            <svg class="w-9 h-9 sm:w-10 sm:h-10 ${active ? 'text-amber-400 fill-amber-400 drop-shadow-xs' : 'text-slate-200 fill-slate-200'}" viewBox="0 0 24 24">
+                                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                            </svg>
+                        </button>
+                    `;
+                }
+
+                // Generate quick tags
+                const tagsHTML = QUICK_TAGS.map(t => {
+                    const selected = (log.tags || []).includes(t.label);
+                    let styleClass = 'bg-slate-100 text-slate-600 border-slate-200';
+                    if (selected) {
+                        styleClass = t.type === 'positive'
+                            ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                            : 'bg-rose-600 text-white border-rose-600 shadow-xs';
+                    }
+                    return `
+                        <button type="button" onclick="toggleTag('${worker.id}', '${t.label}')"
+                            class="chip-btn px-3 py-1.5 rounded-xl text-xs font-bold border ${styleClass}">
+                            ${selected ? '✓ ' : ''}${t.label}
+                        </button>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="bg-white rounded-3xl p-4 shadow-sm border ${isAbsent ? 'border-slate-200 opacity-80' : 'border-slate-200/90'} transition-all">
+                        
+                        <!-- Worker Header & Attendance Toggle -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                            <div>
+                                <h3 class="text-lg font-extrabold text-slate-800 leading-snug">${escapeHTML(worker.name)}</h3>
+                                <span class="text-xs font-bold text-wood-700 bg-wood-100 px-2.5 py-0.5 rounded-lg inline-block mt-0.5">${escapeHTML(worker.role)}</span>
+                            </div>
+
+                            <!-- Attendance Pills -->
+                            <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+                                <button type="button" onclick="updateLog('${worker.id}', { status: 'present' })"
+                                    class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${log.status === 'present' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600'}">
+                                    حاضر
+                                </button>
+                                <button type="button" onclick="updateLog('${worker.id}', { status: 'half' })"
+                                    class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${log.status === 'half' ? 'bg-amber-500 text-white shadow-xs' : 'text-slate-600'}">
+                                    نص يوم
+                                </button>
+                                <button type="button" onclick="updateLog('${worker.id}', { status: 'absent', rating: 0 })"
+                                    class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${log.status === 'absent' ? 'bg-red-600 text-white shadow-xs' : 'text-slate-600'}">
+                                    غائب
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Evaluation Body (Hidden if Absent) -->
+                        ${isAbsent ? `
+                            <div class="py-4 text-center text-sm font-bold text-red-600 bg-red-50/70 rounded-2xl mt-3">
+                                الصنايعي مسجل غائب في هذا اليوم
+                            </div>
+                        ` : `
+                            <div class="pt-3 space-y-3.5">
+                                <!-- Stars Row -->
+                                <div class="bg-slate-50/80 rounded-2xl p-2.5 text-center border border-slate-100">
+                                    <div class="flex items-center justify-center gap-1" dir="ltr">
+                                        ${starsHTML}
+                                    </div>
+                                    <div class="mt-1">
+                                        <span class="inline-block px-3 py-0.5 rounded-full text-xs font-extrabold ${ratingInfo.bg} ${ratingInfo.color}">
+                                            ${ratingInfo.text}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <!-- Quick Evaluation Chips -->
+                                <div>
+                                    <div class="text-xs font-bold text-slate-500 mb-1.5">ملاحظات سريعة (اضغط للاختيار):</div>
+                                    <div class="flex flex-wrap gap-1.5">
+                                        ${tagsHTML}
+                                    </div>
+                                </div>
+
+                                <!-- Optional Short Note -->
+                                <div class="flex gap-2">
+                                    <input type="text" id="note-input-${worker.id}" value="${escapeHTML(log.note || '')}"
+                                        onchange="updateLog('${worker.id}', { note: this.value })"
+                                        placeholder="اكتب ملاحظة إضافية هنا (اختياري)..."
+                                        class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold focus:bg-white focus:border-wood-500 outline-none">
+                                    <button type="button" onclick="saveNoteExplicit('${worker.id}')"
+                                        class="bg-wood-100 hover:bg-wood-200 text-wood-800 font-bold px-3.5 py-2 rounded-xl text-xs shrink-0 active:scale-95">
+                                        حفظ
+                                    </button>
+                                </div>
+                            </div>
+                        `}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function logStatusForRating(currentStatus) {
+            return currentStatus === 'absent' ? 'present' : currentStatus;
+        }
+
+        function saveNoteExplicit(workerId) {
+            const val = document.getElementById(`note-input-${workerId}`).value;
+            updateLog(workerId, { note: val });
+        }
+
+        // =========================================================================
+        // TAB 2: WORKERS MANAGEMENT
+        // =========================================================================
+        function saveWorker(e) {
+            e.preventDefault();
+            const idInput = document.getElementById('worker-id').value;
+            const name = document.getElementById('worker-name').value.trim();
+            const role = document.getElementById('worker-role').value;
+            const wage = parseFloat(document.getElementById('worker-wage').value) || 0;
+            const phone = document.getElementById('worker-phone').value.trim();
+
+            if (!name) return;
+
+            if (idInput) {
+                // Edit existing
+                const idx = workers.findIndex(w => w.id === idInput);
+                if (idx !== -1) {
+                    workers[idx] = { ...workers[idx], name, role, wage, phone, isSample: false };
+                    showToast('تم تعديل بيانات الصنايعي');
+                }
+            } else {
+                // Add new
+                const newWorker = {
+                    id: 'w_' + Date.now(),
+                    name,
+                    role,
+                    wage,
+                    phone,
+                    isSample: false
+                };
+                workers.push(newWorker);
+                showToast('تمت إضافة الصنايعي بنجاح');
+            }
+
+            saveDataToStorage();
+            checkSampleBanner();
+            resetWorkerForm();
+            renderWorkersTab();
+        }
+
+        function editWorker(id) {
+            const w = workers.find(item => item.id === id);
+            if (!w) return;
+
+            document.getElementById('worker-id').value = w.id;
+            document.getElementById('worker-name').value = w.name;
+            document.getElementById('worker-role').value = w.role;
+            document.getElementById('worker-wage').value = w.wage || '';
+            document.getElementById('worker-phone').value = w.phone || '';
+
+            document.getElementById('worker-form-title').innerHTML = `<span class="w-2.5 h-6 bg-amber-500 rounded-full inline-block"></span> تعديل بيانات: ${escapeHTML(w.name)}`;
+            document.getElementById('worker-submit-btn').textContent = 'حفظ التعديلات';
+            document.getElementById('worker-cancel-btn').classList.remove('hidden');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetWorkerForm() {
+            document.getElementById('worker-form').reset();
+            document.getElementById('worker-id').value = '';
+            document.getElementById('worker-form-title').innerHTML = `<span class="w-2.5 h-6 bg-wood-600 rounded-full inline-block"></span> إضافة صنايعي جديد`;
+            document.getElementById('worker-submit-btn').textContent = 'حفظ الصنايعي';
+            document.getElementById('worker-cancel-btn').classList.add('hidden');
+        }
+
+        function confirmDeleteWorker(id) {
+            const w = workers.find(item => item.id === id);
+            if (!w) return;
+
+            openConfirmModal(
+                'حذف صنايعي',
+                `هل أنت متأكد من حذف "${w.name}"؟ سيتم حذف سجلات تقييمه أيضاً.`,
+                () => {
+                    workers = workers.filter(item => item.id !== id);
+                    Object.keys(dailyLogs).forEach(k => {
+                        if (k.endsWith(`_${id}`)) delete dailyLogs[k];
+                    });
+                    saveDataToStorage();
+                    checkSampleBanner();
+                    renderWorkersTab();
+                    showToast('تم الحذف');
+                }
+            );
+        }
+
+        function getWorkerOverallStats(workerId) {
+            let totalRating = 0;
+            let ratedDays = 0;
+            let workDays = 0;
+
+            Object.entries(dailyLogs).forEach(([key, log]) => {
+                if (key.endsWith(`_${workerId}`)) {
+                    if (log.status === 'present') workDays += 1;
+                    if (log.status === 'half') workDays += 0.5;
+                    if (log.status !== 'absent' && log.rating > 0) {
+                        totalRating += log.rating;
+                        ratedDays += 1;
+                    }
+                }
+            });
+
+            const avg = ratedDays > 0 ? (totalRating / ratedDays).toFixed(1) : '—';
+            return { avg, workDays, ratedDays };
+        }
+
+        function renderWorkersTab() {
+            const list = document.getElementById('manage-workers-list');
+            document.getElementById('workers-count').textContent = workers.length;
+
+            if (workers.length === 0) {
+                list.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-sm text-slate-500 border border-slate-200">لا يوجد صنايعية مسجلين حالياً.</div>`;
+                return;
+            }
+
+            list.innerHTML = workers.map(w => {
+                const stats = getWorkerOverallStats(w.id);
+                return `
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between gap-3">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2">
+                                <h4 class="font-extrabold text-base text-slate-800">${escapeHTML(w.name)}</h4>
+                                <span class="text-xs font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-lg flex items-center gap-1">
+                                    ★ ${stats.avg}
+                                </span>
+                            </div>
+                            <div class="text-xs text-slate-500 font-semibold flex flex-wrap gap-x-3 gap-y-1">
+                                <span>🔧 ${escapeHTML(w.role)}</span>
+                                <span>📅 ${stats.workDays} يوم عمل</span>
+                                ${w.wage ? `<span>💵 اليومية: ${w.wage} ج</span>` : ''}
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="editWorker('${w.id}')" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">
+                                تعديل
+                            </button>
+                            <button onclick="confirmDeleteWorker('${w.id}')" class="p-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-bold text-xs">
+                                حذف
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // TAB 3: REPORTS & ANALYTICS
+        // =========================================================================
+        function setReportFilter(period) {
+            currentReportFilter = period;
+            ['week', 'month', 'all'].forEach(p => {
+                const btn = document.getElementById(`filter-${p}`);
+                if (p === period) {
+                    btn.className = 'py-2.5 rounded-xl text-sm font-extrabold transition bg-wood-600 text-white shadow-sm';
+                } else {
+                    btn.className = 'py-2.5 rounded-xl text-sm font-extrabold transition text-slate-600 hover:bg-slate-100';
+                }
+            });
+            renderReportsTab();
+        }
+
+        function isDateInFilter(dateStr) {
+            if (currentReportFilter === 'all') return true;
+            
+            const today = new Date(getTodayISO());
+            const target = new Date(dateStr);
+            
+            if (currentReportFilter === 'week') {
+                const diffDays = (today - target) / (1000 * 60 * 60 * 24);
+                return diffDays >= -1 && diffDays <= 7;
+            }
+            if (currentReportFilter === 'month') {
+                return dateStr.slice(0, 7) === getTodayISO().slice(0, 7);
+            }
+            return true;
+        }
+
+        function computeFilteredReportData() {
+            return workers.map(w => {
+                let presentDays = 0;
+                let halfDays = 0;
+                let absentDays = 0;
+                let ratingSum = 0;
+                let ratingCount = 0;
+                const tagCounts = {};
+                const recentNotes = [];
+
+                Object.entries(dailyLogs).forEach(([key, log]) => {
+                    const [dateStr, wId] = key.split('_');
+                    if (wId === w.id && isDateInFilter(dateStr)) {
+                        if (log.status === 'present') presentDays++;
+                        else if (log.status === 'half') halfDays++;
+                        else if (log.status === 'absent') absentDays++;
+
+                        if (log.status !== 'absent' && log.rating > 0) {
+                            ratingSum += log.rating;
+                            ratingCount++;
+                        }
+
+                        (log.tags || []).forEach(t => {
+                            tagCounts[t] = (tagCounts[t] || 0) + 1;
+                        });
+
+                        if (log.note && log.note.trim()) {
+                            recentNotes.push({ date: dateStr, text: log.note.trim() });
+                        }
+                    }
+                });
+
+                const effectiveDays = presentDays + (halfDays * 0.5);
+                const avgRating = ratingCount > 0 ? (ratingSum / ratingCount).toFixed(1) : 0;
+                const estimatedPay = w.wage ? Math.round(effectiveDays * w.wage) : 0;
+
+                return {
+                    worker: w,
+                    presentDays,
+                    halfDays,
+                    absentDays,
+                    effectiveDays,
+                    avgRating,
+                    ratingCount,
+                    estimatedPay,
+                    tagCounts,
+                    recentNotes: recentNotes.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3)
+                };
+            });
+        }
+
+        function renderReportsTab() {
+            const container = document.getElementById('reports-list');
+            const reportData = computeFilteredReportData();
+
+            if (reportData.length === 0) {
+                container.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-sm text-slate-500 border border-slate-200">أضف صنايعية أولاً لعرض التقارير.</div>`;
+                return;
+            }
+
+            container.innerHTML = reportData.map(item => {
+                const { worker, presentDays, halfDays, absentDays, effectiveDays, avgRating, estimatedPay, tagCounts, recentNotes } = item;
+
+                const topTagsHTML = Object.entries(tagCounts)
+                    .sort((a, b) => b[1] - a[1])
+                    .map(([tag, count]) => `<span class="bg-slate-100 text-slate-700 text-xs font-bold px-2.5 py-1 rounded-lg">${tag} (${count})</span>`)
+                    .join('');
+
+                const notesHTML = recentNotes.map(n => `
+                    <li class="text-xs text-slate-600 bg-amber-50/70 px-3 py-1.5 rounded-lg border border-amber-100">
+                        <span class="font-bold text-wood-700">${n.date}:</span> ${escapeHTML(n.text)}
+                    </li>
+                `).join('');
+
+                return `
+                    <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <h4 class="text-lg font-extrabold text-slate-800">${escapeHTML(worker.name)}</h4>
+                                <p class="text-xs font-bold text-slate-500">${escapeHTML(worker.role)}</p>
+                            </div>
+                            <div class="bg-amber-100 border border-amber-200 px-3 py-1.5 rounded-2xl text-center">
+                                <div class="text-base font-extrabold text-amber-800">★ ${avgRating > 0 ? avgRating : '—'} <span class="text-xs font-normal">/ 5</span></div>
+                                <div class="text-[11px] font-bold text-amber-700">متوسط التقييم</div>
+                            </div>
+                        </div>
+
+                        <!-- Stats Grid -->
+                        <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 p-2.5 rounded-2xl border border-slate-100">
+                            <div>
+                                <div class="text-base font-extrabold text-emerald-700">${effectiveDays}</div>
+                                <div class="text-[11px] font-bold text-slate-500">أيام العمل</div>
+                            </div>
+                            <div class="border-x border-slate-200">
+                                <div class="text-base font-extrabold text-red-600">${absentDays}</div>
+                                <div class="text-[11px] font-bold text-slate-500">أيام الغياب</div>
+                            </div>
+                            <div>
+                                <div class="text-base font-extrabold text-wood-700">${worker.wage ? estimatedPay + ' ج' : '—'}</div>
+                                <div class="text-[11px] font-bold text-slate-500">إجمالي اليوميات</div>
+                            </div>
+                        </div>
+
+                        ${topTagsHTML ? `
+                            <div>
+                                <div class="text-xs font-bold text-slate-500 mb-1.5">أبرز ملاحظات الأداء:</div>
+                                <div class="flex flex-wrap gap-1.5">${topTagsHTML}</div>
+                            </div>
+                        ` : ''}
+
+                        ${notesHTML ? `
+                            <div>
+                                <div class="text-xs font-bold text-slate-500 mb-1">آخر الملاحظات المكتوبة:</div>
+                                <ul class="space-y-1">${notesHTML}</ul>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // EXPORT, WHATSAPP SHARE & BACKUP
+        // =========================================================================
+        function copyWhatsAppReport() {
+            const periodNames = { week: 'آخر 7 أيام', month: 'هذا الشهر', all: 'كل السجل' };
+            const data = computeFilteredReportData();
+            if (data.length === 0) return;
+
+            let text = `📋 *تقرير تقييم الصنايعية بالورشة (${periodNames[currentReportFilter]})*\n`;
+            text += `التاريخ: ${getTodayISO()}\n`;
+            text += `--------------------------\n`;
+
+            data.forEach(item => {
+                text += `👷 *${item.worker.name}* (${item.worker.role})\n`;
+                text += `⭐ متوسط التقييم: ${item.avgRating > 0 ? item.avgRating + ' / 5' : 'لم يُقيّم'}\n`;
+                text += `📅 الحضور: ${item.effectiveDays} يوم | الغياب: ${item.absentDays} يوم\n`;
+                if (item.worker.wage) {
+                    text += `💵 المستحق التقديري: ${item.estimatedPay} جنيه\n`;
+                }
+                const tags = Object.entries(item.tagCounts).map(([k, v]) => `${k} (${v})`).join('، ');
+                if (tags) text += `📝 ملاحظات: ${tags}\n`;
+                text += `--------------------------\n`;
+            });
+
+            // Copy using fallback-safe textarea + execCommand
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('تم نسخ التقرير! الصقه في واتساب الآن');
+            } catch (err) {
+                showToast('تعذر النسخ التلقائي', 'error');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function exportCSV() {
+            const rows = [
+                ['التاريخ', 'اسم الصنايعي', 'التخصص', 'الحالة', 'التقييم (من 5)', 'الملاحظات السريعة', 'ملاحظة إضافية', 'اليومية المستحقة']
+            ];
+
+            const statusMap = { present: 'حاضر', half: 'نص يوم', absent: 'غائب' };
+
+            Object.entries(dailyLogs)
+                .sort((a, b) => b[0].localeCompare(a[0]))
+                .forEach(([key, log]) => {
+                    const [dateStr, wId] = key.split('_');
+                    const worker = workers.find(w => w.id === wId);
+                    if (!worker) return;
+
+                    let dayPay = 0;
+                    if (worker.wage) {
+                        if (log.status === 'present') dayPay = worker.wage;
+                        if (log.status === 'half') dayPay = worker.wage * 0.5;
+                    }
+
+                    rows.push([
+                        dateStr,
+                        worker.name,
+                        worker.role,
+                        statusMap[log.status] || log.status,
+                        log.status === 'absent' ? 0 : (log.rating || 0),
+                        (log.tags || []).join(' - '),
+                        (log.note || '').replace(/,/g, ' '),
+                        dayPay
+                    ]);
+                });
+
+            // UTF-8 BOM for proper Arabic rendering in Excel
+            const csvContent = '\uFEFF' + rows.map(r => r.map(cell => `"${cell}"`).join(',')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `تقييم_الصنايعية_${getTodayISO()}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('تم تحميل ملف Excel بنجاح');
+        }
+
+        function openBackupModal() {
+            document.getElementById('backup-modal').classList.remove('hidden');
+            document.getElementById('backup-modal').classList.add('flex');
+        }
+
+        function closeBackupModal() {
+            document.getElementById('backup-modal').classList.add('hidden');
+            document.getElementById('backup-modal').classList.remove('flex');
+        }
+
+        function downloadJSONBackup() {
+            const payload = {
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                workers,
+                dailyLogs
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `نسخة_احتياطية_الورشة_${getTodayISO()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            closeBackupModal();
+            showToast('تم حفظ النسخة الاحتياطية');
+        }
+
+        function restoreJSONBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (Array.isArray(data.workers) && typeof data.dailyLogs === 'object') {
+                        workers = data.workers;
+                        dailyLogs = data.dailyLogs;
+                        saveDataToStorage();
+                        checkSampleBanner();
+                        renderDailyTab();
+                        renderWorkersTab();
+                        closeBackupModal();
+                        showToast('تم استرجاع البيانات بنجاح');
+                    } else {
+                        showToast('ملف غير صالح', 'error');
+                    }
+                } catch (err) {
+                    showToast('خطأ في قراءة الملف', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // =========================================================================
+        // UI UTILITIES (TOAST, CONFIRM MODAL, SANITIZATION)
+        // =========================================================================
+        let toastTimeout;
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            const msgEl = document.getElementById('toast-msg');
+
+            msgEl.textContent = msg;
+            icon.textContent = type === 'error' ? '✕' : '✓';
+            icon.className = type === 'error' ? 'text-red-400 text-lg' : 'text-emerald-400 text-lg';
+
+            toast.classList.remove('opacity-0', 'translate-y-[-10px]');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-[-10px]');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2400);
+        }
+
+        let pendingConfirmCallback = null;
+        function openConfirmModal(title, msg, onConfirm) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-msg').textContent = msg;
+            pendingConfirmCallback = onConfirm;
+
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            document.getElementById('confirm-yes-btn').onclick = () => {
+                if (pendingConfirmCallback) pendingConfirmCallback();
+                closeConfirmModal();
+            };
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            pendingConfirmCallback = null;
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>
+```
